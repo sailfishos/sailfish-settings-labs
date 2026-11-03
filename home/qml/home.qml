@@ -1,6 +1,7 @@
 /*
  * SPDX-License-Identifier: BSD-3-Clause
  * Copyright (c) 2026 Jolla Mobile Ltd
+ * Copyright (c) 2026 Peter G. (nephros)
  */
 
 import QtQuick 2.6
@@ -13,6 +14,13 @@ Page {
         id: showCoverIcons
 
         key: "/desktop/sailfish/experimental/show_cover_icons"
+        defaultValue: false
+    }
+
+    ConfigurationValue {
+        id: xdgWindowRotation
+
+        key: "/desktop/lipstick-jolla-home/xdg_window_rotation"
         defaultValue: false
     }
 
@@ -40,6 +48,23 @@ Page {
                 automaticCheck: false
                 checked: showCoverIcons.value
                 onClicked: showCoverIcons.value = !checked
+            }
+
+            SectionHeader {
+                //% "Wayland Compositor"
+                text: qsTrId("settings-sailfish_labs-home-page-sh-compositor-title")
+            }
+
+            /* For applications using xdg-shell instead of wl_shell with wayland */
+            TextSwitch {
+                width: parent.width
+                //% "Let application rotation follow device orientation"
+                text: qsTrId("settings-sailfish_labs-home-xdgrotation-sw-text")
+                //% "Allow applications to rotate their output windows according to orientation of the device. This mainly applies to apps using third-party frameworks (like some games)."
+                description: qsTrId("settings-sailfish_labs-home-xdgrotation-sw-desc")
+                automaticCheck: false
+                checked: xdgWindowRotation.value
+                onClicked: xdgWindowRotation.value = !xdgWindowRotation.value
             }
         }
 
