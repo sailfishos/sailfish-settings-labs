@@ -17,6 +17,23 @@ BuildRequires:  sailfish-svg2png
 %description
 %{summary}.
 
+%package gestures
+Summary: Gestures Lab Components
+BuildArch:  noarch
+Requires: %{name} = %{version}
+
+%description gestures
+%{summary}.
+
+
+%package journal
+Summary: Journal Lab Components
+BuildArch:  noarch
+Requires: %{name} = %{version}
+
+%description journal
+%{summary}.
+
 %package ts-devel
 Summary: Translation source for Settings Labs Project
 BuildArch:  noarch
@@ -30,6 +47,7 @@ BuildArch:  noarch
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-gestures
 Requires: %{name}-peekfilter
+Requires: %{name}-journal
 
 %description all
 This package is here to include all Settings Labs
@@ -95,5 +113,12 @@ Requires: %{name} = %{version}
 # currenltly unused icons:
 %exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-lock.png
 %exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-unlock.png
+
+%files journal
+%{_datadir}/jolla-settings/entries/labs-journal.json
+%dir %{_datadir}/%{name}/journal/
+%dir %{_datadir}/%{name}/journal/components
+%{_datadir}/%{name}/journal/journal.qml
+%{_datadir}/%{name}/journal/components/DeveloperModeExtras.qml
 
 # Add/remove subpackages below to ease merging
