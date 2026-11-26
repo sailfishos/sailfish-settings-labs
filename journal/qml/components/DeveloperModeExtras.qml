@@ -37,9 +37,7 @@ Column {
             //% "This will use the address configured the %1 for USB Networking."
             //: "%1 is the name of the \"Developer Tools"\ settings name
             qsTrId("settings-sailfish_labs-journal-sw-logtonet-desc2")
-            .arg(qsTrId("settings_developermode-he-developer_tools")) + "\n" +
-            //% "The logging service needs to be restarted after changing this"
-            qsTrId("settings-sailfish_labs-journal-need-restart-desc")
+            .arg(qsTrId("settings_developermode-he-developer_tools"))
         onClicked: {
             checked = !checked
             root.logToNetEnabled(checked)

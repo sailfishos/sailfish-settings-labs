@@ -16,17 +16,22 @@ import Nemo.DBus 2.0
 Page {
     id: root
 
-    readonly property string configRoot: "/etc/systemd"
-    //readonly property string configRoot: "/run/systemd"
-    readonly property string configDir: "journald.conf.d"
+    property bool runtime: true
+
+    property string configRoot: runtime ? runtimeRoot : systemRoot
+    readonly property string runtimeRoot: "/run/systemd"
+    readonly property string systemRoot:  "/etc/systemd"
+    readonly property string dropinDir: "journald.conf.d"
     /* man 5 journald.conf
        It is recommended to use the range 10-40 for drop-ins in /usr/ and the
        range 60-90 for drop-ins in /etc/ and /run/, to make sure that local and
        transient drop-ins take priority over drop-ins shipped by the OS vendor.
     */
-    readonly property string configPrefix: "60"
-    readonly property string configFile:    configRoot + "/" + configDir + "/" + configPrefix + "-jolla-settings-labs-journal.conf"
-    readonly property string configFileDev: configRoot + "/" + configDir + "/" + configPrefix + "-jolla-settings-labs-journal-developer.conf"
+    readonly property string configPrefix:   "60"
+    readonly property string configBase:     "-jolla-settings-labs-journal.conf"
+    readonly property string configBaseDev:  "-jolla-settings-labs-journal-developer.conf"
+    property string configFile:    configRoot + "/" + dropinDir + "/" + configPrefix + configBase
+    property string configFileDev: configRoot + "/" + dropinDir + "/" + configPrefix + configBaseDev
 
     property bool needsServiceRestart: false
 
@@ -73,7 +78,12 @@ Page {
     }
 
     function resetToDefault() {
-        FileEngine.deleteFiles( [ configFile ], false)
+        FileEngine.deleteFiles( [
+            runtimeRoot + "/" + dropinDir + "/" + configPrefix + configBase,
+            systemRoot  + "/" + dropinDir + "/" + configPrefix + configBase,
+            runtimeRoot + "/" + dropinDir + "/" + configPrefix + configBaseDev,
+            systemRoot  + "/" + dropinDir + "/" + configPrefix + configBaseDev
+        ], false)
         restartJournalD()
     }
 
@@ -97,10 +107,10 @@ Page {
 
         if (fileContent.length > 0) {
             const payload = "### This file has been created by Jolla Settings Labs.\n### Please do not edit!\n#\n[Journal]\n"
-                            + fileContent.join("\n")
+                            + fileContent.join("\n") + "\n"
             console.debug("Created file payload:\n---", payload,  "\n---")
-            if (!FileEngine.exists(configRoot+ "/" + configDir)) {
-                FileEngine.mkdir(configRoot, configDir)
+            if (!FileEngine.exists(configRoot+ "/" + dropinDir)) {
+                FileEngine.mkdir(configRoot, dropinDir)
                 console.debug("Created destination directory.")
             }
             if (FileEngine.exists(configFile)) {
@@ -138,9 +148,6 @@ Page {
         console.debug("Wrote tmp file:", tmpfile)
         FileEngine.rename(tmpfile, path, false);
         console.debug("Renamed tmp file to:", path)
-        //FileEngine.copyFiles( [ tmpfile ] );
-        //FileEngine.pasteFiles(configRoot + "/" + configDir, false);
-        //console.debug("Copied tmp file to:", path)
         console.debug("Removing tmp file and dir.")
         writer.removeFilesAndRmdir( [ tmpfile ] );
         if (restart) restartJournalD();
@@ -249,6 +256,7 @@ Page {
                 )
             }
             MenuItem {
+                visible: runtime
                 //% "Apply and restart Log"
                 //: menu entry
                 text: qsTrId("settings-sailfish_labs-journal-menu-apply-restart")
@@ -262,7 +270,8 @@ Page {
                 )
             }
             MenuItem {
-                //% "Apply and reboot Device"
+                visible: !runtime
+                //% "Apply and Reboot"
                 //: menu entry
                 text: qsTrId("settings-sailfish_labs-journal-menu-apply-reboot")
                 onDelayedClick: Remorse.popupAction(
@@ -293,8 +302,35 @@ Page {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
-                //% "Use the controls below to change certain aspects of the system logging behavior"
+                //% "Use the controls below to change certain aspects of the system logging behavior. The logging service needs to be restarted after changing any of these settings"
                 text: qsTrId("settings-sailfish_labs-journal-desc-label")
+            }
+
+            ComboBox {
+                currentIndex: runtime ? 0 : 1
+                onCurrentIndexChanged: runtime = (currentIndex == 0)
+                //% "Scope"
+                label: qsTrId("settings-sailfish_labs-journal-box-runtime")
+                description: runtime
+                    //% "Settings will be discarded on reboot"
+                    ? qsTrId("settings-sailfish_labs-journal-sw-runtime-desc")
+                    //% "Settings will be applied permanently"
+                    : qsTrId("settings-sailfish_labs-journal-sw-runtime-persist-desc")
+                menu: ContextMenu {
+                    MenuItem {
+                        //% "Current session"
+                        text: qsTrId("settings-sailfish_labs-journal-box-menu-runtime")
+                    }
+                    MenuItem {
+                        //% "System"
+                        text: qsTrId("settings-sailfish_labs-journal-box-menu-runtime-persist")
+                    }
+                }
+            }
+
+            Separator {
+                width: parent.width
+                color: Theme.secondaryHighlightColor
             }
 
             ComboBox {
@@ -340,7 +376,7 @@ Page {
                 checked: true
                 //% "Include Kernel messages"
                 text: qsTrId("settings-sailfish_labs-journal-sw-kmsg")
-                //% "If turned off, messages from the Kernel will not be captured in the logs"
+                //% "If disabled, messages from the Kernel will not be captured in the logs"
                 description: qsTrId("settings-sailfish_labs-journal-sw-kmsg-desc")
             }
 
@@ -351,9 +387,7 @@ Page {
                 //% "Keep logs on Disk"
                 text: qsTrId("settings-sailfish_labs-journal-sw-persist")
                 //% "If enabled, log messages will be stored on disk and be available after a reboot"
-                description: qsTrId("settings-sailfish_labs-journal-sw-persist-desc") + " " +
-                      //% "The logging service needs to be restarted after changing this"
-                      qsTrId("settings-sailfish_labs-journal-need-restart-desc")
+                description: qsTrId("settings-sailfish_labs-journal-sw-persist-desc")
             }
 
             ComboBox {
