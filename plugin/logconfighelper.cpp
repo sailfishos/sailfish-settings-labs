@@ -2,23 +2,29 @@
 #include "logconfighelper.h"
 
 #include <QDir>
+#include <QSaveFile>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 
-#ifndef LOGPATH_RUNTIME
-#define LOGPATH_RUNTIME "/run/systemd"
-#endif
-#ifndef LOGPATH_SYSTEM
-#define LOGPATH_SYSTEM "/etc/systemd"
-#endif
-#ifndef LOGFILE_SNIPPET
-#define LOGFILE_SNIPPET "60-jolla-settings-labs.conf"
-#endif
+#include <QDebug>
+
+static LogConfigHelper *_instance = nullptr;
+
+QObject* LogConfigHelper::singleton(QQmlEngine *engine, QJSEngine *scriptEngine)
+{
+    Q_UNUSED(engine)
+    Q_UNUSED(scriptEngine)
+
+    if (_instance == nullptr) {
+        _instance = new LogConfigHelper();
+    }
+    return _instance;
+}
 
 static inline QString getPath(bool runtime = true)
 {
-    return QString(runtime ? LOGPATH_RUNTIME : LOGPATH_SYSTEM) + "journald.conf.d";
+    return QString(runtime ? JOURNALD_CONFIG_PATH_RUNTIME : JOURNALD_CONFIG_PATH_SYSTEM);
 };
 
 LogConfigHelper::LogConfigHelper(QObject *parent) : QObject(parent)

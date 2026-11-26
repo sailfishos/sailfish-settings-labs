@@ -45,7 +45,7 @@ public:
     virtual void registerTypes(const char *uri)
     {
         Q_ASSERT(QLatin1String(uri) == QLatin1String("Sailfish.Settings.Labs"));
-        qmlRegisterSingletonType<LogConfigHelper>(uri, 1, 0, "LogConfigHelper", LogConfigHelper_singletonprovider);
+        qmlRegisterSingletonType<LogConfigHelper>(uri, 1, 0, "LogConfigHelper", LogConfigHelper::singleton);
     }
 };
 
