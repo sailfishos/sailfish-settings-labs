@@ -37,6 +37,18 @@ public:
         return QString(runtime ? LOGPATH_RUNTIME : LOGPATH_SYSTEM) + "journald.conf.d";
     };
 
+    Q_INVOKABLE static void removeAll()
+    {
+        QFile rfile(getPath(true)  + QDir::separator() + QString::fromLocal8Bit(LOGFILE_SNIPPET));
+        QFile sfile(getPath(false) + QDir::separator() + QString::fromLocal8Bit(LOGFILE_SNIPPET));
+        rfile.remove();
+        sfile.remove();
+
+        // remove dirs if empty:
+        QDir().rmpath(getPath(true));
+        QDir().rmpath(getPath(false));
+    }
+
     Q_INVOKABLE static QString readFile(bool runtime = true)
     {
         QFile file(getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(LOGFILE_SNIPPET));
