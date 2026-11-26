@@ -9,7 +9,8 @@ QT += qml dbus
 CONFIG += plugin
 
 SOURCES += \
-    plugin.cpp
+    plugin.cpp \
+    logconfighelper.cpp
 HEADERS += \
     logconfighelper.h
 

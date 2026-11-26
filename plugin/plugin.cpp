@@ -1,20 +1,11 @@
 #include <QCoreApplication>
 #include <QLocale>
 #include <QTranslator>
+#include <QtQml>
 #include <QQmlEngine>
 #include <QQmlExtensionPlugin>
 
 #include "logconfighelper.h"
-
-// singleton type provider function
-static QObject *LogConfigHelper_singletonprovider(QQmlEngine *engine, QJSEngine *scriptEngine)
-{
-    Q_UNUSED(engine)
-    Q_UNUSED(scriptEngine)
-
-    LogConfigHelper *helper = new LogConfigHelper();
-    return helper;
-}
 
 class AppTranslator: public QTranslator
 {
