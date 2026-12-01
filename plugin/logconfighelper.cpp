@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 Peter G. (nephros)
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
 
 #include "logconfighelper.h"
 
