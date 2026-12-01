@@ -11,6 +11,8 @@ CONFIG += plugin
 SOURCES += \
     plugin.cpp
 
+DEFINES += SAILFISH_SETTINGS_LABS
+
 include(logconfighelper.pri)
 
 OTHER_FILES  = *.qml *.js qmldir
