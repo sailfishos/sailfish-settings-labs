@@ -57,7 +57,7 @@ Column {
         text: qsTrId("settings-sailfish_labs-journal-sw-logtonet")
         //% "If enabled, the journal daemon will forward messages over the network."
         description: qsTrId("settings-sailfish_labs-journal-sw-logtonet-desc") + " " +
-            //% "This will use the address configured the %1 for USB Networking."
+            //% "This will use the address configured in %1 for USB Networking."
             //: "%1 is the name of the \"Developer Tools"\ settings name
             qsTrId("settings-sailfish_labs-journal-sw-logtonet-desc2")
             .arg(qsTrId("settings_developermode-he-developer_tools"))

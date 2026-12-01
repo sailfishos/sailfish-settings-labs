@@ -262,7 +262,7 @@ Page {
                     //: remorse popup message
                     //~ Apply and reboot
                     qsTrId("settings-sailfish_labs-journal-menu-apply-remorse"),
-                    function() { applyAndRebootAnimation }
+                    function() { applyAndRebootAnimation.start() }
                 )
             }
         }
@@ -432,7 +432,7 @@ Page {
             to: 1.0
         }
         ScriptAction {
-            script: root.applyAllAndReboot()
+            script: root.applyAndReboot()
         }
     }
     Rectangle {
