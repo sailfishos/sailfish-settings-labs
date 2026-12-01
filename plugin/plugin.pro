@@ -6,6 +6,8 @@ MODULENAME = Sailfish/Settings/Labs
 TARGETPATH = $$[QT_INSTALL_QML]/$$MODULENAME
 
 QT += qml
+QT -= gui
+
 CONFIG += plugin
 
 SOURCES += \

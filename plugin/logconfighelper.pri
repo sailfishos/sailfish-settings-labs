@@ -2,10 +2,17 @@
 
 QT += dbus
 
+CONFIG += link_pkgconfig
+PKGCONFIG += packagekitqt5
+
+LIBS += -lrpmbuild
+
 SOURCES += \
-    logconfighelper.cpp
+    logconfighelper.cpp \
+    rpmtool.cpp
 HEADERS += \
-    logconfighelper.h
+    logconfighelper.h \
+    rpmtool.h
 
 # optionally override builtins here:
 # JOURNALD_CONFIG_PATH_RUNTIME = "/run/systemd"

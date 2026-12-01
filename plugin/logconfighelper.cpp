@@ -5,6 +5,7 @@
 
 
 #include "logconfighelper.h"
+#include "rpmtool.h"
 
 #include <QDir>
 #include <QSaveFile>
@@ -77,8 +78,10 @@ QString LogConfigHelper::readFile(bool runtime)
 bool LogConfigHelper::writeFile(const QString &content, bool runtime)
 {
 
-    QString path = getPath(runtime);
-    QSaveFile file(getFile(runtime).fileName());
+    //QString path = getPath(runtime);
+    //QSaveFile file(getFile(runtime).fileName());
+    QString path = QDir::tempPath();
+    QSaveFile file(path + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
 
     // ensure the location exists:
     QDir dir;
@@ -98,6 +101,8 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
     }
 
     bool ok = file.commit();
+    if(ok && !runtime)
+        ok = RpmTool::createLogConfigPackage(file.fileName());
     return ok;
 };
 
