@@ -1,21 +1,25 @@
 #pragma once
 
 #include <QObject>
-
-#define JOURNALD_DROPIN_DIR "journald.conf.d"
+#include <signal.h>
 
 #ifndef JOURNALD_CONFIG_PATH_RUNTIME
-#define JOURNALD_CONFIG_PATH_RUNTIME "/run/systemd/" JOURNALD_DROPIN_DIR
+#define JOURNALD_CONFIG_PATH_RUNTIME "/run/systemd"
 #endif
 #ifndef JOURNALD_CONFIG_PATH_SYSTEM
-#define JOURNALD_CONFIG_PATH_SYSTEM "/etc/systemd/" JOURNALD_DROPIN_DIR
+#define JOURNALD_CONFIG_PATH_SYSTEM "/etc/systemd"
 #endif
-#ifndef LOGFILE_SNIPPET_PREFIX
-#define LOGFILE_SNIPPET_PREFIX "60"
+#ifndef JOURNALD_DROPIN_NAME_PREFIX
+#define JOURNALD_DROPIN_NAME_PREFIX "60"
 #endif
-#ifndef LOGFILE_SNIPPET
-#define LOGFILE_SNIPPET LOGFILE_SNIPPET_PREFIX"-jolla-settings-labs.conf"
+#ifndef JOURNALD_DROPIN_NAME
+#define JOURNALD_DROPIN_NAME JOURNALD_DROPIN_NAME_PREFIX"-jolla-settings-labs.conf"
 #endif
+
+#define JOURNALD_DROPIN_DIR "journald.conf.d"
+#define JOURNALD_DROPIN_PATH_RUNTIME JOURNALD_CONFIG_PATH_RUNTIME "/" JOURNALD_DROPIN_DIR
+#define JOURNALD_DROPIN_PATH_SYSTEM  JOURNALD_CONFIG_PATH_SYSTEM "/" JOURNALD_DROPIN_DIR
+#pragma message("Paths: " JOURNALD_DROPIN_PATH_RUNTIME ", " JOURNALD_DROPIN_PATH_SYSTEM "\nFilename: " JOURNALD_DROPIN_NAME)
 
 class QQmlEngine;
 class QJSEngine;
@@ -23,14 +27,24 @@ class QJSEngine;
 class LogConfigHelper: public QObject
 {
     Q_OBJECT
+    Q_ENUMS(JournalOperation)
 public:
+    enum JournalOperation {
+          Invalid
+//        , RestartDaemon
+        , JournalSync // SIGRTMIN+1
+        , JournalFlush = SIGUSR1
+        , JournalRotate = SIGUSR2
+        , JournalReload = SIGHUP
+    };
+
     explicit LogConfigHelper(QObject *parent = 0);
     virtual ~LogConfigHelper();
 
     Q_INVOKABLE static QString readFile(bool runtime = true);
     Q_INVOKABLE static bool writeFile(const QString &content, bool runtime = true);
 
-    Q_INVOKABLE static void reloadConfig();
+    Q_INVOKABLE static void request(const JournalOperation &op = JournalOperation::Invalid);
     Q_INVOKABLE static void removeAll();
 
     // singleton type provider callback

@@ -9,6 +9,10 @@
 
 #include <QDebug>
 
+static const QString JOURNALD_DBUS_SERVICE = QStringLiteral("org.freedesktop.systemd1");
+static const QString JOURNALD_DBUS_PATH    = QStringLiteral("/org/freedesktop/systemd1/unit/systemd_2djournald_2eservice");
+static const QString JOURNALD_DBUS_IFACE   = QStringLiteral("org.freedesktop.systemd1.Service");
+
 static LogConfigHelper *_instance = nullptr;
 
 QObject* LogConfigHelper::singleton(QQmlEngine *engine, QJSEngine *scriptEngine)
@@ -27,6 +31,9 @@ static inline QString getPath(bool runtime = true)
     return QString(runtime ? JOURNALD_CONFIG_PATH_RUNTIME : JOURNALD_CONFIG_PATH_SYSTEM);
 };
 
+/*
+ * class LogConfigHelper
+ */
 LogConfigHelper::LogConfigHelper(QObject *parent) : QObject(parent)
 {
     Q_UNUSED(parent);
@@ -36,8 +43,8 @@ LogConfigHelper::~LogConfigHelper() {};
 
 void LogConfigHelper::removeAll()
 {
-    QFile rfile(getPath(true)  + QDir::separator() + QString::fromLocal8Bit(LOGFILE_SNIPPET));
-    QFile sfile(getPath(false) + QDir::separator() + QString::fromLocal8Bit(LOGFILE_SNIPPET));
+    QFile rfile(getPath(true)  + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
+    QFile sfile(getPath(false) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
     rfile.remove();
     sfile.remove();
 
@@ -48,7 +55,7 @@ void LogConfigHelper::removeAll()
 
 QString LogConfigHelper::readFile(bool runtime)
 {
-    QFile file(getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(LOGFILE_SNIPPET));
+    QFile file(getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
     file.open(QIODevice::ReadOnly);
     if(file.isOpen())
         return QString::fromLocal8Bit(file.readAll());
@@ -61,7 +68,8 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
 
     QString path = getPath(runtime);
     QDir dir;
-    QSaveFile file(path + QDir::separator() + QString::fromLocal8Bit(LOGFILE_SNIPPET));
+    QSaveFile file(path + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
+
     // ensure the location exists:
     if (!dir.exists(path)) {
         dir.mkpath(path);
@@ -70,7 +78,7 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
     file.open(QIODevice::WriteOnly);
 
     if (!file.isOpen()) {
-            qWarning() << "Could not open file!";
+            qWarning() << "Could not open file:" << file.errorString();
             return false;
     }
     QTextStream stream(&file);
@@ -80,22 +88,45 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
     return file.commit();
 };
 
-void LogConfigHelper::reloadConfig()
+#include <signal.h>
+void LogConfigHelper::request(const JournalOperation &op)
 {
+    QDBusMessage message;
+
+    if ( op == JournalOperation::Invalid)
+        return;
+
+    int signal = (int) op;
+
+    if ( op == JournalOperation::JournalSync)
+        signal = SIGRTMIN+1;
+
     /*
-    QDBusInterface dbus(QStringLiteral("org.freedesktop.systemd1"),
-                        QStringLiteral("/org/freedesktop/systemd1/unit/systemd_2djournald_2eservice"),
-                        QStringLiteral("org.freedesktop.systemd1.Service"),
-                         QDBusConnection::systemBus()
-                    );
-    (void) dbus.asyncCall(QStringLiteral("Restart"), QVariant::fromValue(QStringLiteral("replace")));
+     * TODO: for journald reconfiguration, is SIGHUP equivalent to RestartUnit??
+     *
+    if ( op == JournalOperation::RestartDaemon) {
+        message = QDBusMessage::createMethodCall(
+                        JOURNALD_DBUS_SERVICE,
+                        JOURNALD_DBUS_PATH,
+                        JOURNALD_DBUS_IFACE,
+                        QStringLiteral("Restart"));
+        message.setArguments( {
+                        QVariant::fromValue(QStringLiteral("replace")),
+                        });
+        QDBusConnection::systemBus().asyncCall(message);
+        return;
+    }
     */
 
-    QDBusMessage message = QDBusMessage::createMethodCall(
-                            QStringLiteral("org.freedesktop.systemd1"),
-                            QStringLiteral("/org/freedesktop/systemd1/unit/systemd_2djournald_2eservice"),
-                            QStringLiteral("org.freedesktop.systemd1.Service"),
-                            QStringLiteral("Restart"));
-    message.setArguments( {QVariant::fromValue(QStringLiteral("replace")) });
+    message = QDBusMessage::createMethodCall(
+                    JOURNALD_DBUS_SERVICE,
+                    JOURNALD_DBUS_PATH,
+                    JOURNALD_DBUS_IFACE,
+                    QStringLiteral("Kill"));
+    message.setArguments( {
+                    QVariant::fromValue(QStringLiteral("main")),
+                    QVariant::fromValue(signal)
+                    });
+
     QDBusConnection::systemBus().asyncCall(message);
-};
+}
