@@ -120,5 +120,6 @@ Requires: %{name} = %{version}
 %dir %{_datadir}/%{name}/journal/components
 %{_datadir}/%{name}/journal/journal.qml
 %{_datadir}/%{name}/journal/components/DeveloperModeExtras.qml
+%{_datadir}/%{name}/journal/components/LogLevelBox.qml
 
 # Add/remove subpackages below to ease merging

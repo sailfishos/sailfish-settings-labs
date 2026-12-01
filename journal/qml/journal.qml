@@ -9,6 +9,8 @@ import Sailfish.Silica 1.0
 import Sailfish.Settings.Labs 1.0
 import org.nemomobile.systemsettings 1.0 // developer mode setting
 
+import "components"
+
 //import Nemo.FileManager 1.0
 //import Sailfish.Share 1.0 // for file writing
 //import Nemo.DBus 2.0
@@ -218,67 +220,6 @@ Page {
         readonly property int sendToNetPort: 4444
     }
 
-    ContextMenu {
-        id: levelMenu
-
-        MenuItem {
-            //% "Emergency"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-emerg")
-            //% "System is unusable"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-emerg-desc")
-        }
-        MenuItem {
-            //% "Alert"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-alert")
-            //% "Action must be taken immediately"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-alert-desc")
-        }
-        MenuItem {
-            //% "Critical"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-crit")
-            //% "Critical conditions"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-crit-desc")
-        }
-        MenuItem {
-            //% "Error"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-err")
-            //% "Error conditions"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-err-desc")
-        }
-        MenuItem {
-            //% "Warning"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-warn")
-            //% "Warning conditions"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-warn-desc")
-        }
-        MenuItem {
-            //% "Notice"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-notice")
-            //% "Normal but significant conditions"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-notice-desc")
-        }
-        MenuItem {
-            //% "Informational"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-info")
-            //% "Informational messages"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-info-desc")
-        }
-        MenuItem {
-            //% "Debug"
-            //: log level menu entry
-            text: qsTrId("settings-sailfish_labs-journal-menu-level-debug")
-            //% "Debug-level messages"
-            property string description: qsTrId("settings-sailfish_labs-journal-menu-level-debug-desc")
-        }
-    }
-
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height
@@ -374,16 +315,12 @@ Page {
                 color: Theme.secondaryHighlightColor
             }
 
-            ComboBox {
+            LogLevelBox {
                 id: levelBox
-
-                //% "Log Level"
-                label: qsTrId("settings-sailfish_labs-journal-box-level-label")
+                currentIndex: valueConfig.levels[valueConfig.levelDefault]
                 //% "The maxium severity of messages to show in the log"
                 description: qsTrId("settings-sailfish_labs-journal-box-level-desc")
                 //             + ( currentItem.description ? ": " + currentItem.description : "" )
-                menu: levelMenu
-                currentIndex: valueConfig.levels[valueConfig.levelDefault]
             }
 
             ComboBox {
@@ -462,6 +399,8 @@ Page {
                 source: Qt.resolvedUrl("components/DeveloperModeExtras.qml")
                 Connections {
                     target: developerExtras.item
+                    onForwardToConsoleEnabled: { // TODO
+                    }
                     onLogToNetEnabled: { // TODO
                         /*
                         if (enabled) {
