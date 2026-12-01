@@ -23,10 +23,24 @@
 #endif
 
 namespace {
-
 using namespace PackageKit;
+
+inline
+static void onSideloadDone(const QString &file)
+{
+    qDebug() << "SL: finished. Trying to clean up.";
+    QFile f(file);
+    f.remove();
+    QDir().rmpath(QFileInfo(f).absolutePath());
+}
+
 static void sideload(const QString &file)
 {
+    //qDebug() << "SL: Trying to install" << file;
+    if (!QFile::exists(file)) {
+        qWarning() << "SL: Couldn't find the file to install!";
+        return;
+    }
     Transaction::TransactionFlags flags = Transaction::TransactionFlagOnlyTrusted
                                         | Transaction::TransactionFlagAllowReinstall
                                         | Transaction::TransactionFlagAllowDowngrade;
@@ -36,11 +50,14 @@ static void sideload(const QString &file)
                      [=]() {
                          qDebug() << "PackageKit: " << t->status();
                          if (t->status() == Transaction::StatusFinished) { //clean up
-                             qDebug() << "PackageKit finished. Trying to clean up.";
-                             QFile f(file);
-                             f.remove();
-                             QDir().rmpath(QFileInfo(f).absolutePath());
+                             onSideloadDone(file);
                          }
+                     });
+    QObject::connect(t, &Transaction::errorCode,
+                     [=](Transaction::Error error, const QString &details)
+                     {
+                         qDebug() << "PackageKit error " << (int) error <<":" << details;
+                         onSideloadDone(file);
                      });
 }
 
@@ -49,6 +66,7 @@ static void sideload(const QString &file)
 bool RpmTool::createLogConfigPackage(const QString &file)
 {
     static const QString target(QString::fromLatin1(JOURNALD_DROPIN_PATH_SYSTEM) + "/" + QString::fromLatin1(JOURNALD_DROPIN_NAME));
+    static const QString ghost(QString::fromLatin1(JOURNALD_DROPIN_PATH_RUNTIME) + "/" + QString::fromLatin1(JOURNALD_DROPIN_NAME));
     static const QString name("sailfish-settings-labs-journald-config");
     static const QString version("1.0");
     const QString release(QDate::currentDate().toString(Qt::ISODate).remove("-"));
@@ -58,7 +76,7 @@ bool RpmTool::createLogConfigPackage(const QString &file)
         "Name:           %1",
         "Version:        %2",
         "Release:        %3",
-        "Summary:        Systemd Journal config overrides",
+        "Summary:        Systemd Journal config drop-in",
         "License:        BSD-3-Clause",
         "BuildArch:      noarch",
         "Requires(post): systemd",
@@ -66,17 +84,18 @@ bool RpmTool::createLogConfigPackage(const QString &file)
         "%description",
         "Journald configuration from Sailfish Settings Labs",
         "%install",
-        "%{__install} -d '%{buildroot}%{_sysconfdir}'",
         "%{__install} -Dpm644 %4 %{buildroot}%5",
         "%postun",
         "%systemd_postun_with_restart systemd-journald.service",
         "%files",
         "%config(noreplace) %5",
+        "%ghost %6",
         "%changelog"
     };
     QString specText = specTemplate.join("\n").arg(name).arg(version).arg(release)
-                                              .arg(file)     // source file path
-                                              .arg(target);  // destination file path
+                                              .arg(file)    // source file path
+                                              .arg(target)  // destination file path
+                                              .arg(ghost);  // runtime destination file
 
     QTemporaryFile specfile(QDir::tempPath() + QDir::separator() + "jsl-rpmbuild-XXXXXX.spec");
 
@@ -128,7 +147,8 @@ bool RpmTool::createLogConfigPackage(const QString &file)
         RPMBUILD_INSTALL |
         RPMBUILD_FILECHECK |
         RPMBUILD_PACKAGEBINARY |
-        RPMBUILD_RMSOURCE | RPMBUILD_RMBUILD
+        RPMBUILD_RMSOURCE |
+        RPMBUILD_RMBUILD
     );
 
     rpmSpec spec = rpmSpecParse(specfile.fileName().toUtf8().constData(),
@@ -139,13 +159,14 @@ bool RpmTool::createLogConfigPackage(const QString &file)
 
     int rc = rpmSpecBuild(ts, spec, &args);
     if (rc == 0) {
-        qInfo() << "RT: Successfully built RPM";
-        sideload(rpmdir + "/noarch/" + rpmfile);
+        qDebug() << "RT: Successfully built RPM";
+        sideload(basedir + "/noarch/" + rpmfile);
     } else {
         qWarning() << "RT: Failed build RPM.";
         qDebug()   << "Full spec file:\n" << rpmSpecGetSection(spec, RPMBUILD_NONE);
     }
     rpmSpecFree(spec);
     rpmtsFree(ts);
+    rpmFreeRpmrc();
     return rc == 0;
 }

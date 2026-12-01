@@ -136,9 +136,9 @@ Page {
                                "[Journal]",
                                "# >> Jolla Settings",
                                fileContent.join("\n"),
-                               "# << Jolla Settings",
+                               "# << Jolla Settings\n",
                            ].join("\n")
-            console.debug("Created file payload:\n---", payload,  "\n---")
+            console.debug("Created file payload:\n---\n", payload,  "\n---")
 
 
             writeConfigFile(payload, restart)
