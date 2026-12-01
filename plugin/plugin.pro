@@ -5,14 +5,13 @@ TARGET = $$qtLibraryTarget($$TARGET)
 MODULENAME = Sailfish/Settings/Labs
 TARGETPATH = $$[QT_INSTALL_QML]/$$MODULENAME
 
-QT += qml dbus
+QT += qml
 CONFIG += plugin
 
 SOURCES += \
-    plugin.cpp \
-    logconfighelper.cpp
-HEADERS += \
-    logconfighelper.h
+    plugin.cpp
+
+include(logconfighelper.pri)
 
 OTHER_FILES  = *.qml *.js qmldir
 
