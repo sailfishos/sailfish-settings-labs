@@ -36,6 +36,12 @@ static inline QString getPath(bool runtime = true)
     return QString(runtime ? JOURNALD_CONFIG_PATH_RUNTIME : JOURNALD_CONFIG_PATH_SYSTEM);
 };
 
+static QFile getFile(bool runtime = true)
+{
+    return(getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
+};
+
+
 /*
  * class LogConfigHelper
  */
@@ -48,8 +54,8 @@ LogConfigHelper::~LogConfigHelper() {};
 
 void LogConfigHelper::removeAll()
 {
-    QFile rfile(getPath(true)  + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
-    QFile sfile(getPath(false) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
+    QFile rfile = getFile(true);
+    QFile sfile = getFile(false);
     rfile.remove();
     sfile.remove();
 
@@ -60,7 +66,7 @@ void LogConfigHelper::removeAll()
 
 QString LogConfigHelper::readFile(bool runtime)
 {
-    QFile file(getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
+    QFile file = getFile(runtime);
     file.open(QIODevice::ReadOnly);
     if(file.isOpen())
         return QString::fromLocal8Bit(file.readAll());
@@ -72,10 +78,10 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
 {
 
     QString path = getPath(runtime);
-    QDir dir;
-    QSaveFile file(path + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
+    QSaveFile file(getFile(runtime).fileName());
 
     // ensure the location exists:
+    QDir dir;
     if (!dir.exists(path)) {
         dir.mkpath(path);
     }
@@ -83,14 +89,16 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
     file.open(QIODevice::WriteOnly);
 
     if (!file.isOpen()) {
-            qWarning() << "Could not open file:" << file.errorString();
-            return false;
+        qWarning() << "LCH: Could not open file:" << file.errorString();
+        return false;
     }
-    QTextStream stream(&file);
-    stream << content;
-    stream.flush();
+    if (!file.write(content.toUtf8().constData())) {
+        qWarning() << "LCH: Could not write to file:" << file.errorString();
+        return false;
+    }
 
-    return file.commit();
+    bool ok = file.commit();
+    return ok;
 };
 
 #include <signal.h>
