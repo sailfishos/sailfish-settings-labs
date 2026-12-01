@@ -7,36 +7,41 @@
 
 import QtQuick 2.1
 import Sailfish.Silica 1.0
-//import Sailfish.Settings.Labs 1.0
+import Sailfish.Settings.Labs 1.0
 import org.nemomobile.systemsettings 1.0 // developer mode setting
-import Nemo.FileManager 1.0
-import Sailfish.Share 1.0 // for file writing
-import Nemo.DBus 2.0
+
+//import Nemo.FileManager 1.0
+//import Sailfish.Share 1.0 // for file writing
+//import Nemo.DBus 2.0
 
 Page {
     id: root
 
     property bool runtime: true
 
-    property string configRoot: runtime ? runtimeRoot : systemRoot
-    readonly property string runtimeRoot: "/run/systemd"
-    readonly property string systemRoot:  "/etc/systemd"
-    readonly property string dropinDir: "journald.conf.d"
+    //property string configRoot: runtime ? runtimeRoot : systemRoot
+    // readonly property string runtimeRoot: "/run/systemd"
+    // readonly property string systemRoot:  "/etc/systemd"
+    // readonly property string dropinDir: "journald.conf.d"
     /* man 5 journald.conf
        It is recommended to use the range 10-40 for drop-ins in /usr/ and the
        range 60-90 for drop-ins in /etc/ and /run/, to make sure that local and
        transient drop-ins take priority over drop-ins shipped by the OS vendor.
     */
-    readonly property string configPrefix:   "60"
-    readonly property string configBase:     "-jolla-settings-labs-journal.conf"
-    readonly property string configBaseDev:  "-jolla-settings-labs-journal-developer.conf"
-    property string configFile:    configRoot + "/" + dropinDir + "/" + configPrefix + configBase
-    property string configFileDev: configRoot + "/" + dropinDir + "/" + configPrefix + configBaseDev
+    // readonly property string configPrefix:   "60"
+    // readonly property string configBase:     "-jolla-settings-labs-journal.conf"
+    // readonly property string configBaseDev:  "-jolla-settings-labs-journal-developer.conf"
+    // property string configFile:    configRoot + "/" + dropinDir + "/" + configPrefix + configBase
+    // property string configFileDev: configRoot + "/" + dropinDir + "/" + configPrefix + configBaseDev
 
     property bool needsServiceRestart: false
 
     signal configRead(string content)
 
+    Component.onCompleted: {
+        loadCurrentSettings()
+    }
+    /*
     Component.onCompleted: {
         if (!FileEngine.exists(configFile)) {
             loadCurrentSettings()
@@ -47,8 +52,10 @@ Page {
         target: FileEngine
         onError: function(type, file) { console.debug("FileEngine Error:", type, file) }
     }
+    */
 
     /* FIXME: we don't really parse the values here */
+    /*
     function loadCurrentSettings() {
         root.configRead.connect(function(content) {
             content.split("\n").forEach(function(line) {
@@ -62,7 +69,20 @@ Page {
             })
         })
     }
+    */
 
+    function loadCurrentSettings() {
+        var content = LogConfigHelper.readFile(runtime)
+        content.split("\n").forEach(function(line) {
+            const variable = line.split("=")[0]
+            const value = line.split("=")[0]
+            if (/^MaxLevelStore/.test(variable)) { levelBox.currentValue = value }
+            if (/^ReadKMsg/.test(variable)) { kmsgSwitch.checked = (value == "true") }
+            if (/^Storage/.test(variable)) { persistSwitch.checked = ( value == "persistent" ) }
+//            if (/^SystemMaxUse/.test(variable)) {}
+//            if (/^RuntimeMaxUse/.test(variable)) {}
+        })
+    }
     function applyAndRestartJournal() {
         prepareContent(true)
     }
@@ -74,16 +94,20 @@ Page {
     function restartJournalD() {
         // no point in checking for success, the method returns a Job object.
         // We *could* monitor the job, but what's the point...
-        journald.call("Restart", [ "replace" ])
+        //journald.call("Restart", [ "replace" ])
+        LogConfigHelper.reloadConfig()
     }
 
     function resetToDefault() {
+        /*
         FileEngine.deleteFiles( [
             runtimeRoot + "/" + dropinDir + "/" + configPrefix + configBase,
             systemRoot  + "/" + dropinDir + "/" + configPrefix + configBase,
             runtimeRoot + "/" + dropinDir + "/" + configPrefix + configBaseDev,
             systemRoot  + "/" + dropinDir + "/" + configPrefix + configBaseDev
         ], false)
+        */
+        LogConfigHelper.removeAll()
         restartJournalD()
     }
 
@@ -106,9 +130,19 @@ Page {
         }
 
         if (fileContent.length > 0) {
-            const payload = "### This file has been created by Jolla Settings Labs.\n### Please do not edit!\n#\n[Journal]\n"
-                            + fileContent.join("\n") + "\n"
+            const payload = [  "### This file has been created by Jolla Settings Labs.",
+                               "### Please do not edit!",
+                               "[Journal]",
+                               "# >> Jolla Settings",
+                               fileContent.join("\n"),
+                               "# << Jolla Settings",
+                           ].join("\n")
             console.debug("Created file payload:\n---", payload,  "\n---")
+
+
+            writeConfigFile(payload, restart)
+            /*
+            writeConfigFile(configFile, payload, restart)
             if (!FileEngine.exists(configRoot+ "/" + dropinDir)) {
                 FileEngine.mkdir(configRoot, dropinDir)
                 console.debug("Created destination directory.")
@@ -124,9 +158,11 @@ Page {
                  console.debug("Creating new file.")
                  writeConfigFile(configFile, payload, restart)
             }
+            */
         }
     }
 
+    /*
     function readFile(path) {
         const qurl = Qt.resolvedUrl(path)
         var r = new XMLHttpRequest()
@@ -139,10 +175,17 @@ Page {
         }
         r.send()
     }
+    */
 
+    function writeConfigFile(payload, restart) {
+        LogConfigHelper.writeFile(payload, runtime)
+        if (restart) restartJournalD();
+    }
 
+    /*
     function writeConfigFile(path, payload, restart) {
         console.debug("Writing config file:", path)
+        LogConfigHelper.writeFile(payload, runtime)
         const tmpname = ".settings-journald-" + Qt.md5(payload + Date.now());
         var tmpfile = writer.writeContentToFile ( { "name": tmpname, "type": "text/plain", "data": payload } );
         console.debug("Wrote tmp file:", tmpfile)
@@ -152,18 +195,17 @@ Page {
         writer.removeFilesAndRmdir( [ tmpfile ] );
         if (restart) restartJournalD();
 
-        /*
-        const qurl = Qt.resolvedUrl(path)
-        var r = new XMLHttpRequest()
-        r.open("PUT", qurl)
-        r.onreadystatechange = function(event) {
-            if (r.readyState == XMLHttpRequest.DONE) {
-                if (restart) restartJournalD()
-            }
-        }
-        r.send(payload)
-        */
+        //const qurl = Qt.resolvedUrl(path)
+        //var r = new XMLHttpRequest()
+        //r.open("PUT", qurl)
+        //r.onreadystatechange = function(event) {
+        //    if (r.readyState == XMLHttpRequest.DONE) {
+        //        if (restart) restartJournalD()
+        //    }
+        //}
+        //r.send(payload)
     }
+    */
 
     QtObject {
         id: valueConfig
@@ -318,7 +360,7 @@ Page {
                     : qsTrId("settings-sailfish_labs-journal-sw-runtime-persist-desc")
                 menu: ContextMenu {
                     MenuItem {
-                        //% "Current session"
+                        //% "Session"
                         text: qsTrId("settings-sailfish_labs-journal-box-menu-runtime")
                     }
                     MenuItem {
@@ -422,14 +464,21 @@ Page {
                 Connections {
                     target: developerExtras.item
                     onLogToNetEnabled: { // TODO
+                        /*
                         if (enabled) {
-                            const payload = "### This file has been created by Jolla Settings Labs.\n### Please do not edit!\n#\n[Journal]\n"
-                                          + "ForwardToSocket=%1\n".arg(developerModeSettings.usbIpAddress + ":" + valueConfig.sendToNetPort)
+                            const payload = [  "### This file has been created by Jolla Settings Labs.",
+                                               "### Please do not edit!",
+                                               "[Journal]",
+                                               "# >> Jolla Settings",
+                                               "ForwardToSocket=%1\n".arg(developerModeSettings.usbIpAddress + ":" + valueConfig.sendToNetPort),
+                                               "# << Jolla Settings",
+                                             ].join("\n")
                             root.writeConfigFile(configFileDev, payload, true)
                         } else {
                             FileEngine.deleteFiles( [ configFileDev ], false)
                             root.restartJournalD()
                         }
+                        */
                     }
                 }
             }
@@ -457,6 +506,7 @@ Page {
         opacity: 0.0
     }
 
+    /*
     DBusInterface {
         id: journald
         bus: DBus.SystemBus
@@ -468,6 +518,7 @@ Page {
     ShareAction {
         id: writer
     }
+    */
 
     DeveloperModeSettings {
         id: developerModeSettings
