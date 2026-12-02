@@ -113,12 +113,13 @@ bool RpmTool::createLogConfigPackage(const QString &file)
     const QString blddir = QStringLiteral("_builddir %1/BUILD").arg(basedir);
     QDir().mkpath(QStringLiteral("%1/BUILD").arg(basedir));
 
+    /*
     qDebug() << "RT: Trying to build rpm from spec:" << specfile.fileName() << "\n"
              //<< qPrintable(specText) << "\n"
              << "Build env:\n"
              << "\trpm " << topdir << "\n"
              << "\trpm " << rpmdir << "\n";
-
+    */
 
     if (!specfile.write(specText.toUtf8())) {
         qWarning() << "RT: Could not write to file:" << specfile.fileName() << specfile.errorString();
@@ -129,17 +130,12 @@ bool RpmTool::createLogConfigPackage(const QString &file)
 
     rpmReadConfigFiles("/usr/lib/rpm/rpmrc", nullptr);
 
-    if (rpmDefineMacro(nullptr, topdir.toUtf8().constData(), RMIL_CMDLINE) != 0) {
+    int macrok = 0;
+    macrok += rpmDefineMacro(nullptr, topdir.toUtf8().constData(), RMIL_CMDLINE);
+    macrok += rpmDefineMacro(nullptr, rpmdir.toUtf8().constData(), RMIL_CMDLINE);
+    macrok += rpmDefineMacro(nullptr, blddir.toUtf8().constData(), RMIL_CMDLINE);
+    if (macrok != 0)
         qWarning() << "RT: Failed to define RPM macro";
-    }
-
-    if (rpmDefineMacro(nullptr, rpmdir.toUtf8().constData(), RMIL_CMDLINE) != 0) {
-        qWarning() << "RT: Failed to define RPM macro";
-    }
-
-    if (rpmDefineMacro(nullptr, builddir.toUtf8().constData(), RMIL_CMDLINE) != 0) {
-        qWarning() << "RT: Failed to define RPM macro";
-    }
 
     rpmBuildArguments_s args{};
     args.pkgFlags = RPMBUILD_PKG_NONE;
