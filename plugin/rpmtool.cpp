@@ -67,6 +67,7 @@ bool RpmTool::createLogConfigPackage(const QString &file)
 {
     static const QString target(QString::fromLatin1(JOURNALD_DROPIN_PATH_SYSTEM) + "/" + QString::fromLatin1(JOURNALD_DROPIN_NAME));
     static const QString ghost(QString::fromLatin1(JOURNALD_DROPIN_PATH_RUNTIME) + "/" + QString::fromLatin1(JOURNALD_DROPIN_NAME));
+
     static const QString name("sailfish-settings-labs-journald-config");
     static const QString version("1.0");
     const QString release(QDate::currentDate().toString(Qt::ISODate).remove("-"));
@@ -88,7 +89,7 @@ bool RpmTool::createLogConfigPackage(const QString &file)
         "%postun",
         "%systemd_postun_with_restart systemd-journald.service",
         "%files",
-        "%config(noreplace) %5",
+        "%5",
         "%ghost %6",
         "%changelog"
     };
@@ -108,7 +109,7 @@ bool RpmTool::createLogConfigPackage(const QString &file)
     QString basedir(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QDir::separator() + "jsl-rpmbuild");
     const QString topdir = QStringLiteral("_topdir %1").arg(basedir);
     const QString rpmdir = QStringLiteral("_rpmdir %1").arg(basedir);
-    const QString builddir = QStringLiteral("_builddir %1/BUILD").arg(basedir);
+    const QString blddir = QStringLiteral("_builddir %1/BUILD").arg(basedir);
     QDir().mkpath(QStringLiteral("%1/BUILD").arg(basedir));
 
     qDebug() << "RT: Trying to build rpm from spec:" << specfile.fileName() << "\n"
