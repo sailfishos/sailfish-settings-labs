@@ -14,13 +14,21 @@ HEADERS += \
     logconfighelper.h \
     rpmtool.h
 
-# optionally override builtins here:
-# JOURNALD_CONFIG_PATH_RUNTIME = "/run/systemd"
-# JOURNALD_CONFIG_PATH_SYSTEM = "/etc/systemd"
-# JOURNALD_DROPIN_NAME_PREFIX = "60"
-# JOURNALD_DROPIN_NAME = "$${JOURNALD_DROPIN_NAME_PREFIX}-jolla-settings-labs.conf"
+JOURNALD_CONFIG_PATH_RUNTIME = "/run/systemd"
+JOURNALD_CONFIG_PATH_SYSTEM = "/etc/systemd"
+JOURNALD_DROPIN_NAME_PREFIX = "60"
+JOURNALD_DROPIN_NAME = "$${JOURNALD_DROPIN_NAME_PREFIX}-jolla-settings-labs.conf"
 
+# optionally override builtins here:
 # DEFINES += JOURNALD_CONFIG_PATH_RUNTIME=\\\"$${JOURNALD_CONFIG_PATH_RUNTIME}\\\"
 # DEFINES += JOURNALD_CONFIG_PATH_SYSTEM=\\\"$${JOURNALD_CONFIG_PATH_SYSTEM}\\\"
 # DEFINES += JOURNALD_DROPIN_NAME_PREFIX=\\\"$${JOURNALD_DROPIN_NAME_PREFIX}\\\"
 # DEFINES += JOURNALD_DROPIN_NAME=\\\"$${JOURNALD_DROPIN_NAME}\\\"
+
+ghosts.target = ghostfile
+ghosts.commands += echo "%ghost %{_sysconfdir}/systemd/journal.conf.d/$${JOURNALD_DROPIN_NAME}" > ghosts.list ;\
+                   echo "%ghost /run/systemd/journal.conf.d/$${JOURNALD_DROPIN_NAME}" >> ghosts.list
+QMAKE_CLEAN += ghosts.list
+
+QMAKE_EXTRA_TARGETS += ghosts
+PRE_TARGETDEPS += ghostfile

@@ -80,6 +80,7 @@ bool RpmTool::createLogConfigPackage(const QString &file)
         "Summary:        Systemd Journal config drop-in",
         "License:        BSD-3-Clause",
         "BuildArch:      noarch",
+        "Depends:        sailfish-settings-labs-journald",
         "Requires(post): systemd",
         "Requires(postun): systemd",
         "%description",

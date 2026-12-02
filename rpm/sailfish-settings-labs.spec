@@ -114,7 +114,7 @@ Requires: %{name} = %{version}
 %exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-lock.png
 %exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-unlock.png
 
-%files journal
+%files journal -f plugin/ghosts.list
 %{_datadir}/jolla-settings/entries/labs-journal.json
 %dir %{_datadir}/%{name}/journal/
 %dir %{_datadir}/%{name}/journal/components
