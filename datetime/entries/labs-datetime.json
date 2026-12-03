@@ -1,0 +1,18 @@
+{
+    "translation_catalog": "settings-sailfish_labs",
+    "required_group": "sailfish-datetime",
+    "disabled_group": "sailfish-guest",
+    "entries": [
+    {
+        "path": "system_settings/labs/date_time",
+        "title": "Time and date",
+        "translation_id": "labs-date_time-entry_name",
+        "type": "page",
+        "icon": "image://theme/icon-m-clock",
+        "order": 150,
+        "params": {
+            "source": "/usr/share/sailfish-settings-labs/datetime/datetime.qml"
+         }
+    }
+    ]
+}
