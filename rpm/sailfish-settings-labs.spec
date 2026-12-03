@@ -35,10 +35,20 @@ Summary:  Meta package to include all Settings Labs features
 BuildArch:  noarch
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-gestures
+Requires: %{name}-datetime
 
 %description all
 This package is here to include all Settings Labs
 features.
+
+%package datetime
+Summary: Date and Time Lab Components
+BuildArch:  noarch
+Requires: %{name} = %{version}
+
+%description datetime
+%{summary}.
+
 
 %prep
 %autosetup -p1 -n %{name}-%{version}
@@ -62,6 +72,9 @@ features.
 %files ts-devel
 %{_datadir}/translations/source/*.ts
 
+%files all
+# Empty as this is meta package.
+
 %files gestures
 %{_datadir}/jolla-settings/entries/labs-gestures.json
 %dir %{_datadir}/%{name}/gestures/
@@ -69,6 +82,7 @@ features.
 %{_datadir}/%{name}/gestures/gestures.qml
 %{_datadir}/%{name}/gestures/components/quickapptoggle.qml
 
-
-%files all
-# Empty as this is meta package.
+%files datetime
+%{_datadir}/jolla-settings/entries/labs-datetime.json
+%dir %{_datadir}/%{name}/datetime/
+%{_datadir}/%{name}/datetime/datetime.qml
