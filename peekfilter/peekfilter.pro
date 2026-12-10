@@ -4,6 +4,9 @@ INSTALLS += entry qml
 
 TARGET=peekfilter
 
+THEMENAME = sailfish-default
+CONFIG += sailfish-svg2png
+
 entry.files = $$PWD/entries/labs-$${TARGET}.json
 entry.path = /usr/share/jolla-settings/entries
 
