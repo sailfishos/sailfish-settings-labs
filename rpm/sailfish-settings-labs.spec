@@ -19,6 +19,7 @@ BuildRequires:  sailfish-svg2png
 
 %package ts-devel
 Summary: Translation source for Settings Labs Project
+BuildArch:  noarch
 
 %description ts-devel
 Translation source for Settings Labs Project
