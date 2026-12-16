@@ -12,6 +12,7 @@ Requires:   jolla-settings
 BuildRequires:  qt5-qttools-linguist
 BuildRequires:  qt5-qmake
 BuildRequires:  qml-rpm-macros
+BuildRequires:  sailfish-svg2png
 
 %description
 %{summary}.
@@ -88,5 +89,9 @@ Requires: %{name} = %{version}
 %dir %{_datadir}/%{name}/peekfilter
 %{_datadir}/%{name}/peekfilter/peekfilter.qml
 %{_datadir}/%{name}/peekfilter/PeekSlider.qml
+%{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter.png
+# currenltly unused icons:
+%exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-lock.png
+%exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-unlock.png
 
 # Add/remove subpackages below to ease merging
