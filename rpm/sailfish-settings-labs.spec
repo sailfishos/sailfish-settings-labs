@@ -67,6 +67,7 @@ Requires: %{name} = %{version}
 %dir %{_datadir}/%{name}
 %dir %{_libdir}/qt5/qml/Sailfish/Settings/Labs
 %{_libdir}/qt5/qml/Sailfish/Settings/Labs/*.so
+%{_libdir}/qt5/qml/Sailfish/Settings/Labs/*.qml
 %{_libdir}/qt5/qml/Sailfish/Settings/Labs/qmldir
 %{_datadir}/jolla-settings/entries/%{name}.json
 %{_datadir}/translations/settings-sailfish-labs_eng_en.qm
