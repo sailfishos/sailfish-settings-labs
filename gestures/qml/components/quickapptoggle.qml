@@ -18,7 +18,7 @@ Item {
     Column {
         id: column
 
-        width: page.width - Theme.horizontalPageMargin
+        width: root.width
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Theme.paddingMedium
 
