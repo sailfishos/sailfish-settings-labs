@@ -20,7 +20,7 @@ public:
     }
 };
 
-class SailfishSettingsNetworkingPlugin : public QQmlExtensionPlugin
+class SailfishSettingsLabsPlugin : public QQmlExtensionPlugin
 {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID "org.sailfish.settings.labs")
