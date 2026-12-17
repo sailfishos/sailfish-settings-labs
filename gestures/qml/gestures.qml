@@ -30,7 +30,7 @@ Page {
         Column {
             id: column
 
-            width: page.width - Theme.horizontalPageMargin
+            width: root.width - Theme.horizontalPageMargin
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.paddingMedium
 
