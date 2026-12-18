@@ -96,7 +96,8 @@ Page {
         // no point in checking for success, the method returns a Job object.
         // We *could* monitor the job, but what's the point...
         //journald.call("Restart", [ "replace" ])
-        LogConfigHelper.reloadConfig()
+        //LogConfigHelper.reloadConfig()
+        LogConfigHelper.request(LogConfigHelper.JournalReload)
     }
 
     function resetToDefault() {
