@@ -5,7 +5,6 @@
 
 
 #include "logconfighelper.h"
-#include "rpmtool.h"
 
 #include <QDir>
 #include <QSaveFile>
@@ -103,8 +102,6 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
     }
 
     bool ok = file.commit();
-    if(ok && !runtime)
-        ok = RpmTool::createLogConfigPackage(file.fileName());
     return ok;
 };
 
