@@ -75,10 +75,9 @@ QVariantMap LogConfigHelper::currentConfig(bool runtime)
     QVariantMap journalValues;
 
     QSettings settings(getFilePath(runtime), QSettings::IniFormat);
-    qDebug() << Q_FUNC_INFO << settings.fileName();
 
     if (!settings.childGroups().contains(QStringLiteral("Journal"))) {
-        qDebug() << Q_FUNC_INFO << "Journal group not found in file!";
+        qDebug() << Q_FUNC_INFO << "LCH: Journal group not found in file!";
         return journalValues;
     }
 
@@ -95,27 +94,13 @@ QVariantMap LogConfigHelper::currentConfig(bool runtime)
     }
     settings.endGroup();
     if (journalValues.count() == 0)
-        qDebug() << Q_FUNC_INFO << "No settings found in file!";
+        qDebug() << Q_FUNC_INFO << "LCH: No settings found in file!";
     return journalValues;
 }
-
-/*
-QString LogConfigHelper::readFile(bool runtime)
-{
-    QFile file(getFilePath(runtime));
-    file.open(QIODevice::ReadOnly);
-    if(file.isOpen())
-        return QString::fromLocal8Bit(file.readAll());
-    return QString();
-};
-*/
-
 
 bool LogConfigHelper::writeFile(const QString &content, bool runtime)
 {
 
-    //QString path = getPath(runtime);
-    //QSaveFile file(getFile(runtime).fileName());
     QString path = QDir::tempPath();
     QSaveFile file(path + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
 
@@ -123,6 +108,11 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
     QDir dir;
     if (!dir.exists(path)) {
         dir.mkpath(path);
+    }
+
+    if (!dir.exists(path)) {
+        qWarning() << "LCH: Could create directory:" << file.errorString();
+        return false;
     }
 
     file.open(QIODevice::WriteOnly);

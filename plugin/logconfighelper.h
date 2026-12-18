@@ -46,7 +46,6 @@ public:
     virtual ~LogConfigHelper();
 
     Q_INVOKABLE static QVariantMap currentConfig(bool runtime = true);
-    //Q_INVOKABLE static QString readFile(bool runtime = true);
     Q_INVOKABLE static bool writeFile(const QString &content, bool runtime = true);
 
     Q_INVOKABLE static void request(const JournalOperation &op = JournalOperation::Invalid);
