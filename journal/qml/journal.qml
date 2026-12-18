@@ -390,7 +390,7 @@ Page {
                 checked: false
                 //% "Keep logs on Disk"
                 text: qsTrId("settings-sailfish_labs-journal-sw-persist")
-                //% "If enabled, log messages will be stored on disk and be available after a reboot"
+                //% "If enabled, log messages will be stored on disk and be available after a reboot. It's not recommended to leave this on for extended periods of time."
                 description: qsTrId("settings-sailfish_labs-journal-sw-persist-desc")
             }
 
