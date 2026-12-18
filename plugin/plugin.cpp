@@ -1,8 +1,11 @@
 #include <QCoreApplication>
 #include <QLocale>
 #include <QTranslator>
+#include <QtQml>
 #include <QQmlEngine>
 #include <QQmlExtensionPlugin>
+
+#include "logconfighelper.h"
 
 class AppTranslator: public QTranslator
 {
@@ -36,11 +39,13 @@ public:
         AppTranslator *translator = new AppTranslator(engine);
         engineeringEnglish->load("settings-sailfish-labs_eng_en", "/usr/share/translations");
         translator->load(QLocale(), "settings-sailfish-labs", "-", "/usr/share/translations");
+
     }
 
     virtual void registerTypes(const char *uri)
     {
         Q_ASSERT(QLatin1String(uri) == QLatin1String("Sailfish.Settings.Labs"));
+        qmlRegisterSingletonType<LogConfigHelper>(uri, 1, 0, "LogConfigHelper", LogConfigHelper::singleton);
     }
 };
 

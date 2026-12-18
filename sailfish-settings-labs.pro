@@ -3,6 +3,7 @@ TEMPLATE=subdirs
 SUBDIRS += \
     plugin \
     gestures \
+    journal \
     peekfilter
 
 plugin_entry.path = /usr/share/jolla-settings/entries

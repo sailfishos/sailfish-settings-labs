@@ -30,6 +30,7 @@ BuildArch:  noarch
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-gestures
 Requires: %{name}-peekfilter
+Requires: %{name}-journal
 
 %description all
 This package is here to include all Settings Labs
@@ -51,6 +52,14 @@ BuildArch:  noarch
 Requires: %{name} = %{version}
 
 %description peekfilter
+%{summary}.
+
+%package journal
+Summary: Journal Lab Components
+BuildArch:  noarch
+Requires: %{name} = %{version}
+
+%description journal
 %{summary}.
 
 %prep
@@ -79,6 +88,8 @@ Requires: %{name} = %{version}
 %files all
 # Empty as this is meta package.
 
+# Add/remove subpackages below to ease merging
+
 %files gestures
 %{_datadir}/jolla-settings/entries/labs-gestures.json
 %dir %{_datadir}/%{name}/gestures/
@@ -96,4 +107,11 @@ Requires: %{name} = %{version}
 %exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-lock.png
 %exclude %{_datadir}/themes/sailfish-default/silica/z*/icons/icon-m-peekfilter-unlock.png
 
-# Add/remove subpackages below to ease merging
+%files journal -f plugin/ghosts.list
+%{_datadir}/jolla-settings/entries/labs-journal.json
+%dir %{_datadir}/%{name}/journal/
+%dir %{_datadir}/%{name}/journal/components
+%{_datadir}/%{name}/journal/journal.qml
+%{_datadir}/%{name}/journal/components/DeveloperModeExtras.qml
+%{_datadir}/%{name}/journal/components/LogLevelBox.qml
+
