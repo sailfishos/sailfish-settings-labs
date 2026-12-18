@@ -8,15 +8,6 @@
 #include <QObject>
 #include <QVariantMap>
 
-#ifndef SYSTEMSETTINGS_BUILD_LIBRARY
-#ifdef SAILFISH_SETTINGS_LABS
-#ifndef SAILFISH_SETTINGS_LABS_WARNIG_SHOWN
-#define SAILFISH_SETTINGS_LABS_WARNIG_SHOWN
-#warning "This should probably be moved from Labs into org.nemomobile.systemsettings!"
-#endif
-#endif
-#endif
-
 #ifndef JOURNALD_CONFIG_PATH_RUNTIME
 #define JOURNALD_CONFIG_PATH_RUNTIME "/run/systemd"
 #endif

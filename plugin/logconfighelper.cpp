@@ -53,6 +53,7 @@ static QString getFilePath(bool runtime = true)
 LogConfigHelper::LogConfigHelper(QObject *parent) : QObject(parent)
 {
     Q_UNUSED(parent);
+    qWarning() << Q_FUNC_INFO << "This should probably be moved from Labs into org.nemomobile.systemsettings!";
 };
 
 LogConfigHelper::~LogConfigHelper() {};
