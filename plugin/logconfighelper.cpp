@@ -15,6 +15,8 @@
 
 #include <QDebug>
 
+#include <signal.h>
+
 static const QString JOURNALD_DBUS_SERVICE = QStringLiteral("org.freedesktop.systemd1");
 static const QString JOURNALD_DBUS_PATH    = QStringLiteral("/org/freedesktop/systemd1/unit/systemd_2djournald_2eservice");
 static const QString JOURNALD_DBUS_IFACE   = QStringLiteral("org.freedesktop.systemd1.Unit");
@@ -106,22 +108,13 @@ bool LogConfigHelper::writeFile(const QString &content, bool runtime)
     return ok;
 };
 
-#include <signal.h>
 void LogConfigHelper::request(const JournalOperation &op)
 {
-    QDBusMessage message;
-
     if ( op == JournalOperation::Invalid)
         return;
 
-    int signal = (int) op;
+    QDBusMessage message;
 
-    if ( op == JournalOperation::SyncJournal)
-        signal = SIGRTMIN+1;
-
-    /*
-     * TODO: for journald reconfiguration, is SIGHUP equivalent to RestartUnit??
-     *
     if ( op == JournalOperation::RestartDaemon) {
         message = QDBusMessage::createMethodCall(
                         JOURNALD_DBUS_SERVICE,
@@ -131,10 +124,25 @@ void LogConfigHelper::request(const JournalOperation &op)
         message.setArguments( {
                         QVariant::fromValue(QStringLiteral("replace")),
                         });
+        qDebug() << "LCH: Restarting journald";
         QDBusConnection::systemBus().asyncCall(message);
         return;
     }
-    */
+
+    int signal;
+
+    if ( op == JournalOperation::SyncJournal)
+        signal = SIGRTMIN+1;
+    else if (op == JournalOperation::FlushJournal)
+        signal = SIGUSR1;
+    else if (op == JournalOperation::RotateJournal)
+        signal = SIGUSR2;
+    else if (op == JournalOperation::ReloadJournal)
+        signal = SIGHUP;
+    else {
+        qWarning() << "LCH: Bug: operation value not handled!";
+        return;
+    }
 
     message = QDBusMessage::createMethodCall(
                     JOURNALD_DBUS_SERVICE,
@@ -146,5 +154,6 @@ void LogConfigHelper::request(const JournalOperation &op)
                     QVariant::fromValue(signal)
                     });
 
+    qDebug() << "LCH: Sending signal to journald";
     QDBusConnection::systemBus().asyncCall(message);
 }

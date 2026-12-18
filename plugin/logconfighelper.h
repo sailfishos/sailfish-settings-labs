@@ -6,7 +6,6 @@
 #pragma once
 
 #include <QObject>
-#include <signal.h>
 
 #ifndef SYSTEMSETTINGS_BUILD_LIBRARY
 #ifdef SAILFISH_SETTINGS_LABS
@@ -44,11 +43,11 @@ class LogConfigHelper: public QObject
 public:
     enum JournalOperation {
           Invalid
-//        , RestartDaemon
-        , SyncJournal // SIGRTMIN+1
-        , FlushJournal = SIGUSR1
-        , RotateJournal = SIGUSR2
-        , ReloadJournal = SIGHUP
+        , RestartDaemon
+        , SyncJournal
+        , FlushJournal
+        , RotateJournal
+        , ReloadJournal
     };
 
     explicit LogConfigHelper(QObject *parent = 0);
