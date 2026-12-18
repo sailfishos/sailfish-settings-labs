@@ -35,12 +35,12 @@ QObject* LogConfigHelper::singleton(QQmlEngine *engine, QJSEngine *scriptEngine)
 
 static inline QString getPath(bool runtime = true)
 {
-    return QString(runtime ? JOURNALD_CONFIG_PATH_RUNTIME : JOURNALD_CONFIG_PATH_SYSTEM);
+    return QString(runtime ? JOURNALD_DROPIN_PATH_RUNTIME : JOURNALD_DROPIN_PATH_SYSTEM);
 };
 
 static QFile getFile(bool runtime = true)
 {
-    return(getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME));
+    return getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME);
 };
 
 
