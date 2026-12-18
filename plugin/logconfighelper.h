@@ -45,10 +45,10 @@ public:
     enum JournalOperation {
           Invalid
 //        , RestartDaemon
-        , JournalSync // SIGRTMIN+1
-        , JournalFlush = SIGUSR1
-        , JournalRotate = SIGUSR2
-        , JournalReload = SIGHUP
+        , SyncJournal // SIGRTMIN+1
+        , FlushJournal = SIGUSR1
+        , RotateJournal = SIGUSR2
+        , ReloadJournal = SIGHUP
     };
 
     explicit LogConfigHelper(QObject *parent = 0);

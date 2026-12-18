@@ -116,7 +116,7 @@ void LogConfigHelper::request(const JournalOperation &op)
 
     int signal = (int) op;
 
-    if ( op == JournalOperation::JournalSync)
+    if ( op == JournalOperation::SyncJournal)
         signal = SIGRTMIN+1;
 
     /*

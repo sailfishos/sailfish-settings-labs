@@ -97,7 +97,7 @@ Page {
         // We *could* monitor the job, but what's the point...
         //journald.call("Restart", [ "replace" ])
         //LogConfigHelper.reloadConfig()
-        LogConfigHelper.request(LogConfigHelper.JournalReload)
+        LogConfigHelper.request(LogConfigHelper.ReloadJournal)
     }
 
     function resetToDefault() {
