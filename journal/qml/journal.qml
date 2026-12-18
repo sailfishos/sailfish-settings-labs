@@ -37,12 +37,15 @@ Page {
 
     property bool needsServiceRestart: false
 
-    signal configRead(string content)
+    onRuntimeChanged:
+        loadCurrentSettings()
 
     Component.onCompleted: {
         loadCurrentSettings()
     }
     /*
+    signal configRead(string content)
+
     Component.onCompleted: {
         if (!FileEngine.exists(configFile)) {
             loadCurrentSettings()
@@ -73,16 +76,38 @@ Page {
     */
 
     function loadCurrentSettings() {
-        var content = LogConfigHelper.readFile(runtime)
-        content.split("\n").forEach(function(line) {
-            const variable = line.split("=")[0]
-            const value = line.split("=")[0]
-            if (/^MaxLevelStore/.test(variable)) { levelBox.currentValue = value }
-            if (/^ReadKMsg/.test(variable)) { kmsgSwitch.checked = (value == "true") }
-            if (/^Storage/.test(variable)) { persistSwitch.checked = ( value == "persistent" ) }
-//            if (/^SystemMaxUse/.test(variable)) {}
-//            if (/^RuntimeMaxUse/.test(variable)) {}
-        })
+        var content = LogConfigHelper.currentConfig(runtime)
+        console.debug("Read current settings:", JSON.stringify(content))
+        levelBox.currentIndex = !!content["MaxLevelStore"]
+            ? valueConfig.levels.indexOf(content["MaxLevelStore"])
+            : valueConfig.levelDefault
+        persistSwitch.checked = (!!content["Storage"] && content["Storage"] == "persistent")
+        if (!!content["ReadKMsg"]) {
+            switch (content["ReadKMsg"]) { // various systemd "bool" values:
+                case "1":
+                case "yes":
+                case "true":
+                case "on":
+                    kmsgSwitch.checked = true
+                    break
+                case "0":
+                case "no":
+                case "false":
+                case "off":
+                    kmsgSwitch.checked = false
+                    break
+                default:
+                    kmsgSwitch.checked = true
+            }
+        }
+        if (!!content["RuntimeMaxUse"]) {
+            const num = Number(content["RuntimeMaxUse"].slice(0, -1))
+            vSizeBox.currentIndex = valueConfig.smallSizes.indexOf(num)
+        }
+        if (!!content["SystemMaxUse"]) {
+            const num = Number(content["SystemMaxUse"].slice(0, -1))
+            pSizeBox.currentIndex = valueConfig.largeSizes.indexOf(num)
+        }
     }
     function applyAndRestartJournal() {
         prepareContent(true)

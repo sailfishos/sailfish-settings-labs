@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QObject>
+#include <QVariantMap>
 
 #ifndef SYSTEMSETTINGS_BUILD_LIBRARY
 #ifdef SAILFISH_SETTINGS_LABS
@@ -53,7 +54,8 @@ public:
     explicit LogConfigHelper(QObject *parent = 0);
     virtual ~LogConfigHelper();
 
-    Q_INVOKABLE static QString readFile(bool runtime = true);
+    Q_INVOKABLE static QVariantMap currentConfig(bool runtime = true);
+    //Q_INVOKABLE static QString readFile(bool runtime = true);
     Q_INVOKABLE static bool writeFile(const QString &content, bool runtime = true);
 
     Q_INVOKABLE static void request(const JournalOperation &op = JournalOperation::Invalid);

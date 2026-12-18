@@ -12,6 +12,9 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 
+#include <QSettings>
+#include <QVariantMap>
+
 #include <QDebug>
 
 #include <signal.h>
@@ -38,7 +41,7 @@ static inline QString getPath(bool runtime = true)
     return QString(runtime ? JOURNALD_DROPIN_PATH_RUNTIME : JOURNALD_DROPIN_PATH_SYSTEM);
 };
 
-static QFile getFile(bool runtime = true)
+static QString getFilePath(bool runtime = true)
 {
     return getPath(runtime) + QDir::separator() + QString::fromLocal8Bit(JOURNALD_DROPIN_NAME);
 };
@@ -56,8 +59,8 @@ LogConfigHelper::~LogConfigHelper() {};
 
 void LogConfigHelper::removeAll()
 {
-    QFile rfile = getFile(true);
-    QFile sfile = getFile(false);
+    QFile rfile(getFilePath(true));
+    QFile sfile(getFilePath(false));
     rfile.remove();
     sfile.remove();
 
@@ -66,14 +69,45 @@ void LogConfigHelper::removeAll()
     QDir().rmpath(getPath(false));
 }
 
+QVariantMap LogConfigHelper::currentConfig(bool runtime)
+{
+    QVariantMap journalValues;
+
+    QSettings settings(getFilePath(runtime), QSettings::IniFormat);
+    qDebug() << Q_FUNC_INFO << settings.fileName();
+
+    if (!settings.childGroups().contains(QStringLiteral("Journal"))) {
+        qDebug() << Q_FUNC_INFO << "Journal group not found in file!";
+        return journalValues;
+    }
+
+    settings.beginGroup("Journal");
+    for (const QString &key : settings.childKeys()) {
+        const QString value = settings.value(key).toString().trimmed().toLower();
+        // handle systemd's variants for a boolean:
+        if (value == "1" || value == "yes" || value == "true" || value == "on")
+            journalValues.insert(key, "true");
+        else if (value == "0" || value == "no" || value == "false" || value == "off")
+            journalValues.insert(key, "false");
+        else
+            journalValues.insert(key, value);
+    }
+    settings.endGroup();
+    if (journalValues.count() == 0)
+        qDebug() << Q_FUNC_INFO << "No settings found in file!";
+    return journalValues;
+}
+
+/*
 QString LogConfigHelper::readFile(bool runtime)
 {
-    QFile file = getFile(runtime);
+    QFile file(getFilePath(runtime));
     file.open(QIODevice::ReadOnly);
     if(file.isOpen())
         return QString::fromLocal8Bit(file.readAll());
     return QString();
 };
+*/
 
 
 bool LogConfigHelper::writeFile(const QString &content, bool runtime)
