@@ -133,7 +133,7 @@ Page {
 
         if (fileContent.length > 0) {
             const payload = [  "### This file has been created by Jolla Settings Labs.",
-                               "### Please do not edit!",
+                               "### Please do not edit, create a custom config dropin instead.",
                                "[Journal]",
                                "# >> Jolla Settings",
                                fileContent.join("\n"),
@@ -406,7 +406,7 @@ Page {
                         /*
                         if (enabled) {
                             const payload = [  "### This file has been created by Jolla Settings Labs.",
-                                               "### Please do not edit!",
+                                               "### Please do not edit, create a custom config dropin instead.",
                                                "[Journal]",
                                                "# >> Jolla Settings",
                                                "ForwardToSocket=%1\n".arg(developerModeSettings.usbIpAddress + ":" + valueConfig.sendToNetPort),
