@@ -29,6 +29,7 @@ Summary:  Meta package to include all Settings Labs features
 BuildArch:  noarch
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-gestures
+Requires: %{name}-home
 Requires: %{name}-peekfilter
 
 %description all
@@ -43,6 +44,14 @@ BuildArch:  noarch
 Requires: %{name} = %{version}
 
 %description gestures
+%{summary}.
+
+%package home
+Summary: Home Lab Components
+BuildArch:  noarch
+Requires: %{name} = %{version}
+
+%description home
 %{summary}.
 
 %package peekfilter
@@ -85,6 +94,11 @@ Requires: %{name} = %{version}
 %dir %{_datadir}/%{name}/gestures/components
 %{_datadir}/%{name}/gestures/gestures.qml
 %{_datadir}/%{name}/gestures/components/quickapptoggle.qml
+
+%files home
+%{_datadir}/jolla-settings/entries/labs-home.json
+%dir %{_datadir}/%{name}/home
+%{_datadir}/%{name}/home/home.qml
 
 %files peekfilter
 %{_datadir}/jolla-settings/entries/labs-peekfilter.json
