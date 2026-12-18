@@ -17,7 +17,7 @@
 
 static const QString JOURNALD_DBUS_SERVICE = QStringLiteral("org.freedesktop.systemd1");
 static const QString JOURNALD_DBUS_PATH    = QStringLiteral("/org/freedesktop/systemd1/unit/systemd_2djournald_2eservice");
-static const QString JOURNALD_DBUS_IFACE   = QStringLiteral("org.freedesktop.systemd1.Service");
+static const QString JOURNALD_DBUS_IFACE   = QStringLiteral("org.freedesktop.systemd1.Unit");
 
 static LogConfigHelper *_instance = nullptr;
 
