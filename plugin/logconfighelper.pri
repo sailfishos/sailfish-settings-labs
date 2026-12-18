@@ -26,8 +26,8 @@ JOURNALD_DROPIN_NAME = "$${JOURNALD_DROPIN_NAME_PREFIX}-jolla-settings-labs.conf
 # DEFINES += JOURNALD_DROPIN_NAME=\\\"$${JOURNALD_DROPIN_NAME}\\\"
 
 ghosts.target = ghostfile
-ghosts.commands += echo "%ghost %{_sysconfdir}/systemd/journal.conf.d/$${JOURNALD_DROPIN_NAME}" > ghosts.list ;\
-                   echo "%ghost /run/systemd/journal.conf.d/$${JOURNALD_DROPIN_NAME}" >> ghosts.list
+ghosts.commands += echo "%ghost %{_sysconfdir}/systemd/journald.conf.d/$${JOURNALD_DROPIN_NAME}" > ghosts.list ;\
+                   echo "%ghost /run/systemd/journald.conf.d/$${JOURNALD_DROPIN_NAME}" >> ghosts.list
 QMAKE_CLEAN += ghosts.list
 
 QMAKE_EXTRA_TARGETS += ghosts
