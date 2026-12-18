@@ -6,7 +6,7 @@
 
 import QtQuick 2.1
 import Sailfish.Silica 1.0
-//import Sailfish.Settings.Labs 1.0
+import Sailfish.Settings.Labs 1.0
 import com.jolla.settings.system 1.0     // NetworkAddressField
 
 Column {
