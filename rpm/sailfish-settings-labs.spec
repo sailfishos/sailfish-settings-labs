@@ -17,23 +17,6 @@ BuildRequires:  sailfish-svg2png
 %description
 %{summary}.
 
-%package gestures
-Summary: Gestures Lab Components
-BuildArch:  noarch
-Requires: %{name} = %{version}
-
-%description gestures
-%{summary}.
-
-
-%package journal
-Summary: Journal Lab Components
-BuildArch:  noarch
-Requires: %{name} = %{version}
-
-%description journal
-%{summary}.
-
 %package ts-devel
 Summary: Translation source for Settings Labs Project
 BuildArch:  noarch
@@ -71,6 +54,14 @@ Requires: %{name} = %{version}
 %description peekfilter
 %{summary}.
 
+%package journal
+Summary: Journal Lab Components
+BuildArch:  noarch
+Requires: %{name} = %{version}
+
+%description journal
+%{summary}.
+
 %prep
 %autosetup -p1 -n %{name}-%{version}
 
@@ -97,6 +88,8 @@ Requires: %{name} = %{version}
 %files all
 # Empty as this is meta package.
 
+# Add/remove subpackages below to ease merging
+
 %files gestures
 %{_datadir}/jolla-settings/entries/labs-gestures.json
 %dir %{_datadir}/%{name}/gestures/
@@ -122,4 +115,3 @@ Requires: %{name} = %{version}
 %{_datadir}/%{name}/journal/components/DeveloperModeExtras.qml
 %{_datadir}/%{name}/journal/components/LogLevelBox.qml
 
-# Add/remove subpackages below to ease merging
