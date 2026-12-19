@@ -16,6 +16,13 @@ Page {
         defaultValue: false
     }
 
+    ConfigurationValue {
+        id: compactCovers
+
+        key: "/desktop/sailfish/experimental/compact_covers"
+        defaultValue: false
+    }
+
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height
@@ -40,6 +47,16 @@ Page {
                 automaticCheck: false
                 checked: showCoverIcons.value
                 onClicked: showCoverIcons.value = !checked
+            }
+
+            TextSwitch {
+                //% "Compact covers"
+                text: qsTrId("settings-sailfish-labs-home-compact-covers")
+                //% "Fit a third row of covers in the two-column view on devices with taller screens."
+                description: qsTrId("settings-sailfish-labs-home-compact-covers-description")
+                automaticCheck: false
+                checked: compactCovers.value
+                onClicked: compactCovers.value = !checked
             }
         }
 
