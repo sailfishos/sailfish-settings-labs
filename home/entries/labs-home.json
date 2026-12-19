@@ -1,0 +1,16 @@
+{
+    "translation_catalog": "settings-sailfish-labs",
+    "entries": [
+        {
+            "path": "system_settings/labs/home",
+            "title": "Home",
+            "translation_id": "settings-sailfish-labs-home-page",
+            "type": "page",
+            "icon": "image://theme/icon-m-home",
+            "order": 290,
+            "params": {
+                "source": "/usr/share/sailfish-settings-labs/home/home.qml"
+            }
+        }
+    ]
+}
